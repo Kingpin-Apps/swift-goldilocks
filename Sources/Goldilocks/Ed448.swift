@@ -29,20 +29,48 @@ extension Goldilocks {
             return pub
         }
 
-        /// Sign `message` with the given Ed448 private key + matching public
-        /// key. The public key is required by the C API for efficiency; if
-        /// you don't have it, derive it first with ``derivePublicKey(privateKey:)``.
+        /// Sign `message` with the given Ed448 private key.
+        public static func sign(
+            message: some ContiguousBytes,
+            privateKey: some ContiguousBytes
+        ) throws(Goldilocks.Error) -> [UInt8] {
+            try sign(
+                message: message,
+                privateKey: privateKey,
+                derivedPublicKey: derivePublicKey(privateKey: privateKey)
+            )
+        }
+
+        /// Sign `message` with the given Ed448 private key and its public key.
+        ///
+        /// The public key is checked against the private key first. Two signatures of the
+        /// same message under different public keys would reveal the private key.
+        ///
+        /// - Throws: ``Goldilocks/Error/publicKeyMismatch`` if `publicKey` does not belong
+        ///   to `privateKey`.
         public static func sign(
             message: some ContiguousBytes,
             privateKey: some ContiguousBytes,
             publicKey: some ContiguousBytes
         ) throws(Goldilocks.Error) -> [UInt8] {
-            try validate(privateKey, length: privateKeyByteCount)
             try validate(publicKey, length: publicKeyByteCount)
+            let derived = try derivePublicKey(privateKey: privateKey)
+            guard publicKey.withUnsafeBytes({ $0.elementsEqual(derived) }) else {
+                throw .publicKeyMismatch
+            }
+            return try sign(message: message, privateKey: privateKey, derivedPublicKey: derived)
+        }
+
+        private static func sign(
+            message: some ContiguousBytes,
+            privateKey: some ContiguousBytes,
+            derivedPublicKey: [UInt8]
+        ) throws(Goldilocks.Error) -> [UInt8] {
+            try validate(privateKey, length: privateKeyByteCount)
             var sig = [UInt8](repeating: 0, count: signatureByteCount)
             sig.withUnsafeMutableBufferPointer { sigBuf in
                 privateKey.withUnsafeBytes { privBuf in
-                    publicKey.withUnsafeBytes { pubBuf in
+                    derivedPublicKey.withUnsafeBytes { pubBuf in
                         message.withUnsafeBytes { msgBuf in
                             ce_ed448_sign(
                                 sigBuf.baseAddress,

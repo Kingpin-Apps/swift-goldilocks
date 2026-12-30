@@ -14,5 +14,7 @@ public enum Goldilocks {
         /// The peer's X448 public key was in a small subgroup (the shared
         /// secret would be the all-zero point and is unsafe to use).
         case invalidPeerPublicKey
+        /// The public key passed for signing does not belong to the private key.
+        case publicKeyMismatch
     }
 }

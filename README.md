@@ -93,9 +93,12 @@ let isValid = try Goldilocks.Ed448.verify(
 // isValid == true
 ```
 
-`sign` requires the public key alongside the private seed — the C API
-takes it for efficiency. If you don't have it cached, derive it first
-with `derivePublicKey(privateKey:)`.
+`sign` checks that the public key belongs to the private seed and throws
+`publicKeyMismatch` if it does not. You can leave `publicKey` out:
+`sign(message:privateKey:)` derives it.
+
+`verify` follows RFC 8032: it refuses a signature whose S value is not
+below the group order, so a valid signature has only one encoding.
 
 ### X448 key agreement (RFC 7748)
 

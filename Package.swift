@@ -42,7 +42,7 @@ let package = Package(
         ),
         .testTarget(
             name: "GoldilocksTests",
-            dependencies: ["Goldilocks"]
+            dependencies: ["Goldilocks", "CGoldilocks"]
         ),
     ]
 )

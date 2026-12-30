@@ -40,7 +40,9 @@ void ce_ed448_derive_public_key(
     uint8_t pubkey[CE_ED448_PUBLIC_KEY_BYTES],
     const uint8_t privkey[CE_ED448_PRIVATE_KEY_BYTES]);
 
-/* Pure Ed448 signing (context = empty, prehashed = no). */
+/* Pure Ed448 signing (context = empty, prehashed = no).
+ * pubkey must be the key derived from privkey. It is not checked: signing the same
+ * message with two different pubkeys reveals the private key. */
 void ce_ed448_sign(
     uint8_t signature[CE_ED448_SIGNATURE_BYTES],
     const uint8_t privkey[CE_ED448_PRIVATE_KEY_BYTES],

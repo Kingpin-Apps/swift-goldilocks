@@ -1138,6 +1138,8 @@ void goldilocks_x448_derive_public_key (
     API_NS(precomputed_scalarmul)(p,API_NS(precomputed_base),the_scalar);
     API_NS(point_mul_by_ratio_and_encode_like_x448)(out,p);
     API_NS(point_destroy)(p);
+    API_NS(scalar_destroy)(the_scalar);
+    goldilocks_bzero(scalar2,sizeof(scalar2));
 }
 
 /**

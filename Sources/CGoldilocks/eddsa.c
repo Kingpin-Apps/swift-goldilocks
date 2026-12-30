@@ -284,11 +284,14 @@ goldilocks_error_t goldilocks_ed448_verify (
     }
     API_NS(scalar_sub)(challenge_scalar, API_NS(scalar_zero), challenge_scalar);
 
-    API_NS(scalar_decode_long)(
+    /* RFC 8032 section 5.2.7: S must be below the group order. The order fits in
+     * 56 bytes, so the last signature byte must be zero. */
+    if (signature[GOLDILOCKS_EDDSA_448_SIGNATURE_BYTES-1] != 0) return GOLDILOCKS_FAILURE;
+    error = API_NS(scalar_decode)(
         response_scalar,
-        &signature[GOLDILOCKS_EDDSA_448_PUBLIC_BYTES],
-        GOLDILOCKS_EDDSA_448_PRIVATE_BYTES
+        &signature[GOLDILOCKS_EDDSA_448_PUBLIC_BYTES]
     );
+    if (GOLDILOCKS_SUCCESS != error) { return error; }
 
     for (c=1; c<GOLDILOCKS_448_EDDSA_DECODE_RATIO; c<<=1) {
         API_NS(scalar_add)(response_scalar,response_scalar,response_scalar);

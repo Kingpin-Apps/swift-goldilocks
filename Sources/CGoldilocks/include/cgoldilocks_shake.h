@@ -31,7 +31,7 @@ typedef enum {
     CG_SHAKE_256 = 256
 } cg_shake_variant;
 
-/* 0 = success; non-zero = failure (matches goldilocks_error_t convention). */
+/* 0 = success; non-zero = failure (goldilocks_error_t is the other way round). */
 typedef int cg_shake_result;
 
 /* Initialize a sponge for the given SHAKE variant. Always succeeds. */

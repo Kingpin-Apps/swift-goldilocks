@@ -23,6 +23,11 @@ static const struct goldilocks_kparams_s *params_for(cg_shake_variant variant) {
     return &GOLDILOCKS_SHAKE128_params_s;
 }
 
+/* goldilocks_error_t uses -1 for success and 0 for failure; cg_shake_result is 0 for success. */
+static inline cg_shake_result result_for(goldilocks_error_t error) {
+    return error == GOLDILOCKS_SUCCESS ? 0 : -1;
+}
+
 void cg_shake_init(cg_shake_sponge_s *sponge, cg_shake_variant variant) {
     goldilocks_sha3_init(as_goldilocks(sponge), params_for(variant));
 }
@@ -32,7 +37,7 @@ cg_shake_result cg_shake_update(
     const uint8_t *in,
     size_t len)
 {
-    return (cg_shake_result)goldilocks_sha3_update(as_goldilocks(sponge), in, len);
+    return result_for(goldilocks_sha3_update(as_goldilocks(sponge), in, len));
 }
 
 cg_shake_result cg_shake_output(
@@ -40,7 +45,7 @@ cg_shake_result cg_shake_output(
     uint8_t *out,
     size_t len)
 {
-    return (cg_shake_result)goldilocks_sha3_output(as_goldilocks(sponge), out, len);
+    return result_for(goldilocks_sha3_output(as_goldilocks(sponge), out, len));
 }
 
 void cg_shake_destroy(cg_shake_sponge_s *sponge) {
@@ -52,6 +57,6 @@ cg_shake_result cg_shake_hash(
     const uint8_t *in, size_t in_len,
     uint8_t *out, size_t out_len)
 {
-    return (cg_shake_result)goldilocks_sha3_hash(
-        out, out_len, in, in_len, params_for(variant));
+    return result_for(goldilocks_sha3_hash(
+        out, out_len, in, in_len, params_for(variant)));
 }
